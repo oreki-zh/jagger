@@ -1,8 +1,25 @@
 # Animation Display
 
-中国财富出版社 Logo 动效选集，共两辑十八种动画。全部动画均使用最新的 `high-resolution-reference.svg`（3551 × 427），统一输出 1080 × 320、4.5 秒、60 fps 视频母版。旧 `svg_version.svg` 保留作历史素材。
+两个品牌的 28 款动效均可在线预览，支持下载单款 GIF、MP4 和整套素材。两个选集可通过页顶导航切换。
 
-[打开动画展示网站](https://jagger-eight.vercel.app/)
+## [物流研究 · 10 款横幅动效](https://jagger-eight.vercel.app/logistics.html)
+
+每款保留原图 938 × 188 的像素尺寸，时长 4.5 秒，MP4 为 60 fps，GIF 为 50 fps。可从[光轨疾行](https://jagger-eight.vercel.app/logistics.html#express)、[枢纽连线](https://jagger-eight.vercel.app/logistics.html#hubs)或[星粒汇聚](https://jagger-eight.vercel.app/logistics.html#particles)开始预览。[整套 ZIP](https://jagger-eight.vercel.app/logistics/motion-collection.zip) 包含 10 份 GIF、10 份 MP4 和原始 PNG。
+
+`scripts/logistics_styles.py` 从原图中分离白色题字和金色标语，按笔画、字形或像素设置运动。片头和片尾使用同一张蓝色背景，1.90 至 3.52 秒直接使用原图定格。原图、预览图、媒体文件和清单独立存放在 `site/logistics/`。横幅为满版画面，页面提供原尺寸下载。下文的 SVG 和留白缩放仅适用于出版社选集。
+
+按下文安装渲染依赖后，运行以下命令。浏览器测试需要先启动 `npm start`。
+
+```sh
+.venv/bin/python scripts/render_logistics.py --contact output/logistics/keyframes
+.venv/bin/python scripts/render_logistics.py
+.venv/bin/python tests/verify_logistics.py
+node tests/logistics-browser.mjs
+```
+
+## [中国财富出版社 · 18 款标识动效](https://jagger-eight.vercel.app/)
+
+两辑动画均使用最新的 `high-resolution-reference.svg`（3551 × 427），统一输出 1080 × 320、4.5 秒、60 fps 视频母版。旧 `svg_version.svg` 保留作历史素材。
 
 **VOL. 01 经典选集**：卷曲展开、书页翻转、逐字跃入、圆心扩展、切片汇聚、印迹显影、像素聚合、对开揭幕、景深聚焦。
 

@@ -5,15 +5,16 @@
   const $ = id => document.getElementById(id);
   const styles = collection.styles;
   const assetUrl = path => `${path}?v=${encodeURIComponent(collection.assetVersion || collection.sha256.slice(0, 12))}`;
-  const archiveUrl = `media/motion-collection.zip?v=${encodeURIComponent(collection.archiveVersion || collection.assetVersion)}`;
-  document.querySelectorAll('a[href^="media/motion-collection.zip"]').forEach(link => { link.href = archiveUrl; });
-  document.querySelector('footer a[download]').href = assetUrl('assets/logo.svg');
+  const archive = collection.archive || 'media/motion-collection.zip';
+  const archiveUrl = `${archive}?v=${encodeURIComponent(collection.archiveVersion || collection.assetVersion)}`;
+  document.querySelectorAll('.archive-link').forEach(link => { link.href = archiveUrl; });
+  document.querySelector('footer a[download]').href = assetUrl(collection.original || 'assets/logo.svg');
   const total = String(styles.length).padStart(2, '0');
   $('edition-count').textContent = total;
   $('edition-caption').textContent = `${styles.length} 种风格 · 每段 ${collection.duration} 秒`;
   $('collection-count').textContent = `01 — ${total}`;
   const video = $('main-video');
-  video.poster = assetUrl('media/still.png');
+  video.poster = assetUrl(collection.still || 'media/still.png');
   const gif = $('gif-preview');
   const timeline = $('timeline');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -188,32 +189,43 @@
     button.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-label', `${style.number} ${style.name}，${style.duration} 秒`);
     button.innerHTML = `<div class="card-image"><img src="${assetUrl(style.poster)}" alt="" loading="lazy"/><span class="selected-mark">NOW PLAYING</span><span class="card-play"><svg><use href="#i-play"/></svg></span></div><div class="card-meta"><span class="card-number">${style.number}</span><span><span class="card-title">${style.name}</span><span class="card-subtitle">${style.en.toUpperCase()}</span></span>${series?.credit ? `<span class="card-badge">OPUS 5.5</span>` : ''}</div>`;
-    button.addEventListener('click', () => selectStyle(style));
+    button.addEventListener('click', () => {
+      selectStyle(style);
+      if ($('style-grid').hasAttribute('data-show-preview') && $('stage').getBoundingClientRect().top < 0) {
+        $('workspace').scrollIntoView({ block: 'start' });
+      }
+    });
     $('style-grid').append(button);
   }
+  function stepStyle(delta) {
+    const next = (styles.indexOf(selected) + delta + styles.length) % styles.length;
+    selectStyle(styles[next]);
+  }
+  document.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => stepStyle(Number(button.dataset.step))));
   $('style-grid').addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
-    const index = styles.indexOf(selected);
-    const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + styles.length) % styles.length;
-    selectStyle(styles[next]);
-    $('style-grid').querySelector(`[data-id="${styles[next].id}"]`).focus();
+    stepStyle(event.key === 'ArrowRight' ? 1 : -1);
+    $('style-grid').querySelector('[aria-pressed="true"]').focus();
   });
   document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
   $('play-toggle').addEventListener('click', () => video.paused ? play() : video.pause());
   $('replay').addEventListener('click', () => { video.currentTime = 0; play(); });
   $('gif-replay').addEventListener('click', () => loadGif(true));
   $('export-format').addEventListener('change', updateDownload);
-  $('logo-scale').addEventListener('input', () => setScale(Number($('logo-scale').value) / 100, 'range'));
-  $('margin-x').addEventListener('input', () => { const v = Number($('margin-x').value); if (Number.isFinite(v) && $('margin-x').value !== '') setScale((canvasW - 2 * v) / box.width, 'x'); });
-  $('margin-y').addEventListener('input', () => { const v = Number($('margin-y').value); if (Number.isFinite(v) && $('margin-y').value !== '') setScale((canvasH - 2 * v) / box.height, 'y'); });
-  for (const id of ['margin-x', 'margin-y']) $(id).addEventListener('change', () => setScale(logoScale, 'blur'));
-  document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => setScale(Number(b.dataset.scale) / 100, 'preset')));
-  $('download-current').addEventListener('click', event => {
-    if (!isCustom() && !exporting) return;
-    event.preventDefault();
-    exportCustom();
-  });
+  if ($('size-tool')) {
+    $('logo-scale').addEventListener('input', () => setScale(Number($('logo-scale').value) / 100, 'range'));
+    $('margin-x').addEventListener('input', () => { const v = Number($('margin-x').value); if (Number.isFinite(v) && $('margin-x').value !== '') setScale((canvasW - 2 * v) / box.width, 'x'); });
+    $('margin-y').addEventListener('input', () => { const v = Number($('margin-y').value); if (Number.isFinite(v) && $('margin-y').value !== '') setScale((canvasH - 2 * v) / box.height, 'y'); });
+    for (const id of ['margin-x', 'margin-y']) $(id).addEventListener('change', () => setScale(logoScale, 'blur'));
+    document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => setScale(Number(b.dataset.scale) / 100, 'preset')));
+    $('download-current').addEventListener('click', event => {
+      if (!isCustom() && !exporting) return;
+      event.preventDefault();
+      exportCustom();
+    });
+    setScale(1);
+  }
   $('speed').addEventListener('change', () => { video.playbackRate = Number($('speed').value); });
   $('loop').addEventListener('change', () => { video.loop = $('loop').checked; });
   timeline.addEventListener('pointerdown', () => { resumeAfterScrub = !video.paused; video.pause(); });
@@ -244,6 +256,5 @@
     if (document.hidden) { resumeAfterVisibility = !video.paused; video.pause(); }
     else if (resumeAfterVisibility && mode === 'video') { resumeAfterVisibility = false; play(); }
   });
-  setScale(1);
   selectStyle(styles.find(s => s.id === location.hash.slice(1)) || styles[0], false);
 })();

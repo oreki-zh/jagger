@@ -1,0 +1,4 @@
+interface:
+  display_name: "微信顶图与 Logo 动效"
+  short_description: "把 Logo 或横幅做成首帧清晰、可控体积的公众号文章顶部循环 GIF"
+  default_prompt: "请用 $wechat-header-gif 把我上传的 Logo 做成微信公众号文章正文顶部的 3 款循环 GIF，保留原字形和品牌色，检查手机可读性并交付实际文件。"

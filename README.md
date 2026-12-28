@@ -2,6 +2,26 @@
 
 两个品牌的 38 款动效均可在线预览，支持下载单款 GIF、MP4 和整套素材。两个选集可通过页顶导航切换。
 
+## 用自己的 Logo 制作微信顶动图
+
+**[下载 Skill 和中文提示词 ZIP](https://raw.githubusercontent.com/oreki-zh/jagger/main/skills/wechat-header-gif.zip)** · [只复制提示词](skills/PROMPT.txt) · [查看技能说明](skills/wechat-header-gif/SKILL.md)
+
+解压后，把 `wechat-header-gif` 文件夹放进自己的项目，把 Logo 或横幅交给 Codex，再发这句话。
+
+> 请读取项目里的 wechat-header-gif/SKILL.md，使用随附脚本做 3 款微信公众号正文顶部循环 GIF。首帧显示完整品牌，每款 4.5 秒，单张目标不超过 2 MB。给我 GIF、静态 PNG、预览图和 ZIP。
+
+用其他能执行代码和导出文件的 AI 时，可直接复制提示词的第 02 段。压缩包可单独转发，朋友无需克隆这个仓库或安装其他技能。
+
+便携版提供 10 种通用动效。微信顶图默认显示完整首帧，Logo 片头默认从空底入场。2 MB 是可调的单张制作目标，发布前请按编辑器提示在手机上复核。仓库中纸飞机、列车等定制场景的代码仍保留在原项目。
+
+本地使用 Python 3.10+、Pillow 和 NumPy 即可生成 GIF。输出 MP4 时另需 FFmpeg 或 `imageio-ffmpeg`。例如在仓库根目录执行以下命令。
+
+```sh
+python3 skills/wechat-header-gif/scripts/render.py site/logistics/still.png --styles sweep gates silk --zip --out output/wechat-demo
+```
+
+更新技能或提示词后，运行 `python3 scripts/package_wechat_skill.py` 重建分享包，再用 `python3 tests/verify_wechat_skill.py` 从 ZIP 独立验证。
+
 ## [物流研究 · 20 款横幅动效](https://jagger-eight.vercel.app/logistics.html)
 
 每款保留原图 938 × 188 的像素尺寸，时长 4.5 秒，MP4 为 60 fps，GIF 为 50 fps。[整套 ZIP](https://jagger-eight.vercel.app/logistics/motion-collection.zip) 包含 20 份 GIF、20 份 MP4 和[修正版 PNG](https://jagger-eight.vercel.app/logistics/still.png)。

@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#f4f7fb" />
-  <meta name="description" content="物流研究 · 助力中国物流高质量成长。预览十款横幅动效，下载 60 fps MP4 和 50 fps GIF。" />
+  <meta name="description" content="物流研究 · 助力中国物流高质量成长。预览两辑共二十款横幅动效，下载 60 fps MP4 和 50 fps GIF。" />
   <title>物流研究 · 动效选集 — Animation Display</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="logistics.css" />
-  <script src="logistics/manifest.js" defer></script>
-  <script src="app.js?v=logistics-v1" defer></script>
+  <link rel="stylesheet" href="logistics.css?v=2" />
+  <script src="logistics/manifest.js?v=2" defer></script>
+  <script src="app.js?v=logistics-v2" defer></script>
 </head>
 <body class="logistics">
   <svg class="svg-defs" aria-hidden="true"><defs>
@@ -26,7 +26,7 @@
     <a class="brand" href="./" aria-label="Animation Display 首页"><span class="brand-mark">a<span>·</span></span><span>ANIMATION<br><b>DISPLAY</b></span></a>
     <nav class="brand-switch" aria-label="切换标识">
       <a href="./">中国财富出版社<small aria-hidden="true">18</small></a>
-      <a href="logistics.html" aria-current="page">物流研究<small id="edition-count" aria-hidden="true">10</small></a>
+      <a href="logistics.html" aria-current="page">物流研究<small id="edition-count" aria-hidden="true">20</small></a>
     </nav>
     <a class="text-link archive-link" href="logistics/motion-collection.zip" download="logistics-motion-collection.zip"><svg><use href="#i-download"/></svg><span>下载全部</span><span class="zip">ZIP</span></a>
   </header>
@@ -36,7 +36,7 @@
         <p class="eyebrow">LOGISTICS RESEARCH <span>—</span> MOTION STUDIES</p>
         <h1 id="page-title">物流研究 <em>动效选集</em></h1>
       </div>
-      <span id="edition-caption">10 种风格 · 每段 4.5 秒</span>
+      <span id="edition-caption">20 种风格 · 每段 4.5 秒</span>
     </section>
 
     <section class="workspace" id="workspace" aria-label="动画预览与下载">
@@ -44,7 +44,7 @@
         <div class="player-top">
           <div class="preview-label">
             <button class="icon-button" data-step="-1" aria-label="上一款"><svg><use href="#i-next"/></svg></button>
-            <span id="preview-index">01</span>
+            <span id="preview-index">11</span>
             <button class="icon-button" data-step="1" aria-label="下一款"><svg><use href="#i-next"/></svg></button>
           </div>
           <div class="media-tabs" role="group" aria-label="预览格式">
@@ -54,8 +54,8 @@
         </div>
         <div class="stage" id="stage">
           <div class="canvas-frame">
-            <video id="main-video" muted playsinline loop preload="auto" poster="logistics/still.png" aria-label="光轨疾行动画预览" aria-describedby="logo-text"></video>
-            <img id="gif-preview" alt="光轨疾行 GIF 预览" aria-describedby="logo-text" hidden />
+            <video id="main-video" muted playsinline loop preload="auto" poster="logistics/still.png?v=2" aria-label="航迹飞越动画预览" aria-describedby="logo-text"></video>
+            <img id="gif-preview" alt="航迹飞越 GIF 预览" aria-describedby="logo-text" hidden />
           </div>
           <span id="logo-text" class="sr-only">物流研究　助力中国物流高质量成长</span>
           <div class="player-error" id="player-error" role="status" hidden>预览暂时无法播放，请下载文件查看。</div>
@@ -76,15 +76,15 @@
         </div>
       </div>
       <aside class="detail-panel" aria-label="当前风格详情">
-        <div class="detail-kicker"><span id="style-en">EXPRESS LINES</span><span id="style-number">01 / 10</span></div>
-        <h2 id="style-name">光轨疾行</h2>
+        <div class="detail-kicker"><span id="style-en">PAPER WINGS</span><span id="style-number">11 / 20</span></div>
+        <h2 id="style-name">航迹飞越</h2>
         <p class="style-description" id="style-description"></p>
         <p class="mood" id="style-mood"></p>
         <p class="credit" id="style-credit" hidden></p>
         <div class="export-area">
           <label for="export-format">下载格式</label>
           <select id="export-format"><option value="gif">GIF · 50 fps</option><option value="video">MP4 · 60 fps</option></select>
-          <a class="download-button" id="download-current" href="logistics/express.gif" download><span><svg><use href="#i-download"/></svg><b id="download-label">下载 GIF</b></span><small id="download-size"></small></a>
+          <a class="download-button" id="download-current" href="logistics/airlift.gif" download><span><svg><use href="#i-download"/></svg><b id="download-label">下载 GIF</b></span><small id="download-size"></small></a>
         </div>
       </aside>
     </section>
@@ -92,13 +92,13 @@
     <section class="collection" aria-labelledby="collection-title">
       <div class="collection-heading">
         <h2 id="collection-title">切换动效 <span>THE COLLECTION</span></h2>
-        <span class="collection-count" id="collection-count">01 — 10</span>
+        <span class="collection-count" id="collection-count">01 — 20</span>
       </div>
-      <div class="style-grid" id="style-grid" role="group" aria-label="选择动画风格" data-show-preview></div>
+      <div class="style-grid" id="style-grid" role="group" aria-label="选择动画风格" data-show-preview data-first-series="journey"></div>
     </section>
     <footer>
       <div><span class="footer-dot"></span>物流研究</div>
-      <a href="logistics/original.png" download="logistics-research.png"><svg><use href="#i-download"/></svg>下载原始 PNG</a>
+      <a href="logistics/still.png" download="logistics-research.png"><svg><use href="#i-download"/></svg>下载修正版 PNG</a>
       <span>ANIMATION DISPLAY <b>© 2026</b></span>
     </footer>
   </main>

@@ -3,12 +3,19 @@
   const collection = window.MOTION_COLLECTION;
   if (!collection?.styles?.length) return;
   const $ = id => document.getElementById(id);
-  const styles = collection.styles;
+  // A gallery may lead with the latest volume. Preserve each original number,
+  // URL fragment and the cyclic order of the player controls.
+  const firstSeries = $('style-grid').dataset.firstSeries;
+  const split = firstSeries ? collection.styles.findIndex(s => s.series === firstSeries) : 0;
+  const styles = split > 0
+    ? collection.styles.slice(split).concat(collection.styles.slice(0, split))
+    : collection.styles;
   const assetUrl = path => `${path}?v=${encodeURIComponent(collection.assetVersion || collection.sha256.slice(0, 12))}`;
   const archive = collection.archive || 'media/motion-collection.zip';
   const archiveUrl = `${archive}?v=${encodeURIComponent(collection.archiveVersion || collection.assetVersion)}`;
   document.querySelectorAll('.archive-link').forEach(link => { link.href = archiveUrl; });
-  document.querySelector('footer a[download]').href = assetUrl(collection.original || 'assets/logo.svg');
+  const artwork = document.querySelector('footer a[download]');
+  artwork.href = assetUrl(artwork.getAttribute('href'));
   const total = String(styles.length).padStart(2, '0');
   $('edition-count').textContent = total;
   $('edition-caption').textContent = `${styles.length} 种风格 · 每段 ${collection.duration} 秒`;

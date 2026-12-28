@@ -55,20 +55,24 @@ try {
   await desktop.waitForURL(url => url.pathname === gallery.pathname);
   await desktop.waitForSelector('.style-card');
   const styles = await desktop.evaluate(() => window.MOTION_COLLECTION.styles);
-  assert.equal(styles.length, 10);
-  assert.equal(new Set(styles.map(style => style.id)).size, 10);
-  assert.equal(await desktop.locator('.style-card').count(), 10);
+  assert.equal(styles.length, 20);
+  assert.equal(new Set(styles.map(style => style.id)).size, 20);
+  assert.equal(await desktop.locator('.style-card').count(), 20);
+  assert.equal(await desktop.locator('.series-heading').count(), 2);
+  assert.equal(await desktop.locator('.style-card').first().getAttribute('data-id'), 'airlift');
+  const recent = styles[10];
+  assert.equal(recent.id, 'airlift');
   const [first, second] = styles;
   assert.equal(first.id, 'express');
-  await checkPlayback(desktop, first);
+  await checkPlayback(desktop, recent);
   await desktop.locator('#main-video').evaluate(v => { v.pause(); v.currentTime = 2.2; });
   await desktop.waitForFunction(() => !document.querySelector('#main-video').seeking);
   await capture(desktop, 'desktop');
   await desktop.click('[data-step="-1"]');
-  await checkPlayback(desktop, styles.at(-1));
+  await checkPlayback(desktop, styles[9]);
   await desktop.click('[data-step="1"]');
-  await checkPlayback(desktop, first);
-  for (const style of styles.slice(1)) {
+  await checkPlayback(desktop, recent);
+  for (const style of styles) {
     await desktop.click(`.style-card[data-id="${style.id}"]`);
     await checkPlayback(desktop, style);
   }
@@ -88,6 +92,7 @@ try {
   await desktop.selectOption('#export-format', 'video');
   await checkDownload(desktop, '#download-current', first.video, first.sizes.mp4);
   await checkDownload(desktop, '.archive-link', 'logistics/motion-collection.zip');
+  await checkDownload(desktop, 'footer a[download]', 'logistics/still.png');
 
   const mobile = await openPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   await mobile.goto(`${gallery.href}#${second.id}`);

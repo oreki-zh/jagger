@@ -16,7 +16,11 @@ from core.gif_builder import GIFBuilder
 
 OUT = SOURCE.parent
 SECONDS, FPS, GIF_FPS = 4.5, 60, 50
-VERSION = "routes-v1"
+VERSION = "routes-v2"
+SERIES = [
+    dict(id="light", number="VOL. 01", name="光影与字形", en="Light and type"),
+    dict(id="journey", number="VOL. 02", name="运输与流转", en="In transit"),
+]
 
 
 def video(key, path):
@@ -73,10 +77,10 @@ def package():
     manifest = dict(original="logistics/original.png", still="logistics/still.png",
                     archive=f"logistics/{archive.name}", sha256=digest, renderVersion=VERSION,
                     assetVersion=version, archiveVersion=version, duration=SECONDS,
-                    masterFps=FPS, gifFps=GIF_FPS, series=[], styles=[])
+                    masterFps=FPS, gifFps=GIF_FPS, series=SERIES, styles=[])
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
-        bundle.write(SOURCE, "original.png")
-        for style in STYLES:
+        bundle.write(OUT/"still.png", "logistics.png")
+        for index, style in enumerate(STYLES):
             key = style["id"]
             sizes = {}
             for ext in ["mp4", "gif"]:
@@ -84,7 +88,7 @@ def package():
                 sizes[ext] = path.stat().st_size
                 bundle.write(path, f"{style['number']}-{style['name']}.{ext}")
             manifest["styles"].append(dict(
-                **style, duration=SECONDS, fps=FPS, width=W, height=H,
+                **style, series=SERIES[index//10]["id"], duration=SECONDS, fps=FPS, width=W, height=H,
                 video=f"logistics/{key}.mp4", gif=f"logistics/{key}.gif",
                 poster=f"logistics/{key}-poster.png", sizes=sizes))
     (OUT/"manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+"\n")

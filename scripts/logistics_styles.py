@@ -9,6 +9,10 @@ import math
 import os
 import sys
 
+import logistics_transport
+import logistics_mechanics
+import logistics_routes
+
 import cv2
 import numpy as np
 from PIL import Image
@@ -20,6 +24,12 @@ SOURCE = Path(__file__).resolve().parents[1] / "site/logistics/original.png"
 STILL = np.array(Image.open(SOURCE).convert("RGB"))
 H, W = STILL.shape[:2]
 assert (W, H) == (938, 188), "The glyph coordinates are specific to original.png"
+# Suppress the isolated fleck just before 研 in the animation source, before
+# generating glyph masks, contours, particles or the hold. Interpolate across
+# only its three pixels per row to keep the diagonal engraving below intact.
+STILL[82:85, 153:156] = np.rint(np.linspace(
+    STILL[82:85, 152], STILL[82:85, 156], 5, axis=1
+)[:, 1:-1])
 Y, X = np.indices((H, W), dtype=np.float32)
 EDGES = [36, 97, 154, 209, 285, 360, 415, 470, 525, 580, 635, 690, 745, 800, 855, 922]
 CELLS = list(zip(EDGES, EDGES[1:]))
@@ -402,6 +412,16 @@ def focus(p, leaving):
 RENDERERS = {style["id"]: globals()[style["id"]] for style in STYLES}
 
 
+def plate_delta(p):
+    # Opaque moving objects can subtract this transition before compositing,
+    # keeping the background engraving behind their surfaces.
+    return (PLATE-BASE) * (1-float(smooth((p-.58)/.42)))
+
+
+for module in (logistics_transport, logistics_mechanics, logistics_routes):
+    RENDERERS.update(module.register(sys.modules[__name__]))
+
+
 def frame_at(key, time):
     leaving = time > 3.52
     p = unit((4.42-time)/.9 if leaving else (time-.08)/1.82)
@@ -410,5 +430,5 @@ def frame_at(key, time):
     if p == 1:
         return STILL
     image = RENDERERS[key](p, leaving)
-    image += (PLATE-BASE) * (1-float(smooth((p-.58)/.42)))
+    image += plate_delta(p)
     return np.rint(image.clip(0, 255)).astype(np.uint8)

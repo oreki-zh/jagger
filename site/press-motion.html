@@ -14,14 +14,23 @@
 .presets button{flex:1;padding:6px 2px;background:white;border:1px solid #bbb;border-radius:4px;cursor:pointer}
 .presets button[aria-pressed=true]{border-color:#a90016;color:#a90016}
 #download{cursor:pointer;border:0}#export-status{min-height:1.4em;font-size:13px;color:#666}
-</style><script src="exporter.js" defer></script><script src="press-size.js" defer></script></head><body>
+</style><script src="exporter.js" defer></script><script src="press-canvas.js" defer></script><script src="press-size.js" defer></script></head><body>
 <header><a class="brand" href="./">ANIMATION <b>DISPLAY</b></a><nav aria-label="系列"><a href="./">中国财富出版社</a><a href="logistics.html">物流研究</a><a href="press-motion.html" aria-current="page">微信顶图</a></nav><a class="button" href="press-collection.zip" download>下载全部 ZIP</a></header>
 <main><p class="eyebrow">WECHAT HEADER — MOTION STUDIES</p><h1>微信顶图 · 动效选集</h1><p>中国财富出版社标识的 20 款循环 GIF。选择一款预览，或下载单张用于公众号正文顶图。</p>
 <section class="workspace" aria-label="动效预览与下载"><div class="panel"><div class="panel-head"><span>LIVE GIF PREVIEW</span><span id="number"></span></div><div class="stage"><div class="preview-window"><img id="player" alt="当前动效预览"></div></div></div><div class="panel detail"><p class="eyebrow">CURRENT EFFECT</p><h2 id="title"></h2><p id="description"></p><p class="meta" id="meta"></p>
+
+<fieldset class="size-controls"><legend>GIF 画布尺寸与比例</legend>
+<label for="canvas-ratio">画布比例</label>
+<select id="canvas-ratio"><option value="3:1">3:1 · 原始横幅</option><option value="16:9">16:9 · 宽屏</option><option value="4:3">4:3</option><option value="2:1">2:1</option><option value="1:1">1:1 · 方形</option><option value="9:16">9:16 · 竖屏</option><option value="custom">自定义</option></select>
+<div class="margin-fields"><label>宽度（px）<input id="canvas-w" type="number" min="64" max="2048" value="960"></label><label>高度（px）<input id="canvas-h" type="number" min="64" max="2048" value="320"></label></div>
+<label><input id="canvas-lock" type="checkbox" checked> 锁定宽高比</label>
+<label for="canvas-fit">画面适配</label><select id="canvas-fit"><option value="contain">完整显示 · 白底留边</option><option value="cover">填满画布 · 居中裁切</option></select>
+<p class="meta" id="canvas-info">960 × 320 px</p><p class="meta" id="canvas-error" role="status"></p>
+</fieldset>
 <fieldset class="size-controls"><legend>标识大小 <output id="scale-value">100%</output></legend>
 <input id="logo-scale" type="range" min="40" max="120" step="1" value="100" aria-label="标识大小百分比">
-<div class="margin-fields"><label>左右留白（px）<input type="number" id="margin-x" min="0" max="301" step="1"></label>
-<label>上下留白（px）<input type="number" id="margin-y" min="0" max="115" step="1"></label></div>
+<div class="margin-fields"><label>左右留白（px）<input type="number" id="margin-x" min="-2048" max="2048" step="1"></label>
+<label>上下留白（px）<input type="number" id="margin-y" min="-2048" max="2048" step="1"></label></div>
 <div class="presets"><button type="button" data-scale="80">80%</button><button type="button" data-scale="90">90%</button><button type="button" data-scale="100">原始</button><button type="button" data-scale="110">110%</button></div>
 <p class="meta">画布固定 960 × 320，按中心等比缩放。留白联动显示估算值。</p>
 <p class="meta" id="size-warning" hidden>放大可能裁切边缘，请检查预览。</p>

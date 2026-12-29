@@ -9,22 +9,25 @@
     scale = clamp(value);
     $('logo-scale').value = Math.round(scale * 100);
     $('scale-value').textContent = Math.round(scale * 100) + '%';
-    if (source !== 'x') $('margin-x').value = Math.round((W - artW * scale) / 2);
-    if (source !== 'y') $('margin-y').value = Math.round((H - artH * scale) / 2);
-    $('player').style.transform = 'scale(' + scale + ')';
+    const c=window.pressCanvas, f=c.baseScale;
+    if (source !== 'x') $('margin-x').value = Math.round((c.width - artW * f * scale) / 2);
+    if (source !== 'y') $('margin-y').value = Math.round((c.height - artH * f * scale) / 2);
+    window.pressLogoScale=scale; c.preview();
     document.querySelectorAll('[data-scale]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.scale / 100 - scale) < .0005)));
-    $('size-warning').hidden = scale <= 1.06;
+    $('size-warning').hidden = artW*f*scale<=c.width && artH*f*scale<=c.height;
     refresh();
   }
   function refresh() {
-    const a = $('download'), custom = Math.abs(scale - 1) > .0005, mp4 = $('export-format').value === 'mp4';
+    const a = $('download'), custom = Math.abs(scale - 1) > .0005 || window.pressCanvas.custom, mp4 = $('export-format').value === 'mp4';
     a.textContent = controller ? '取消导出' : custom || mp4 ? '导出 ' + (mp4 ? 'MP4' : 'GIF') + ' · ' + Math.round(scale * 100) + '%' : '下载 GIF';
   }
   window.pressDownloadRefresh = refresh;
   $('logo-scale').addEventListener('input', e => update(+e.target.value / 100, 'range'));
-  for (const [id, size, art, source] of [['margin-x',W,artW,'x'],['margin-y',H,artH,'y']]) {
+  window.pressScaleSync=()=>update(scale);
+  for (const [id, art, source] of [['margin-x',artW,'x'],['margin-y',artH,'y']]) {
     $(id).addEventListener('input', e => {
-      if (e.target.value !== '' && Number.isFinite(+e.target.value)) update((size - 2 * +e.target.value) / art, source);
+      const c=window.pressCanvas, size=source==='x'?c.width:c.height;
+      if (e.target.value !== '' && Number.isFinite(+e.target.value)) update((size - 2 * +e.target.value) / (art*c.baseScale), source);
     });
     $(id).addEventListener('change', () => update(scale));
   }
@@ -32,12 +35,14 @@
   $('export-format').addEventListener('change', refresh);
   async function gifToMp4(url, factor, progress, signal) {
     if (!('VideoEncoder' in window) || !('VideoFrame' in window)) throw new Error('当前浏览器不支持视频编码，请选择 GIF。');
-    const config = {codec:'avc1.42001f',width:W,height:H,framerate:60,bitrate:2500000, avc:{format:'avc'}};
+    const OW=pressCanvas.width, OH=pressCanvas.height;
+    if(OW%2||OH%2) throw new Error('MP4 宽高须为偶数，请调整尺寸。');
+    const config = {codec:'avc1.42001f',width:OW,height:OH,framerate:60,bitrate:2500000, avc:{format:'avc'}};
     if (!(await VideoEncoder.isConfigSupported(config)).supported) throw new Error('当前浏览器不支持 H.264，请选择 GIF。');
     const response = await fetch(url,{signal}); if (!response.ok) throw new Error('无法读取 GIF');
     const gif = LogoExporter.decodeGif(await response.arrayBuffer());
     const src = document.createElement('canvas'), dst = document.createElement('canvas');
-    src.width = dst.width = W; src.height = dst.height = H;
+    src.width=W;src.height=H;dst.width=OW;dst.height=OH;
     const sc = src.getContext('2d'), dc = dst.getContext('2d');
     const img = sc.createImageData(W,H), chunks = [];
     let description, failure;
@@ -57,7 +62,7 @@
         if (index !== painted) {
           img.data.set(gif.frames[index].rgba); sc.putImageData(img,0,0);
           dc.fillStyle='#fff'; dc.fillRect(0,0,W,H); dc.imageSmoothingQuality='high';
-          dc.drawImage(src,(W-W*factor)/2,(H-H*factor)/2,W*factor,H*factor); painted=index;
+          pressCanvas.draw(dc,src,factor,OW,OH); painted=index;
         }
         const frame = new VideoFrame(dst,{timestamp:Math.round(i*1e6/60),duration:Math.round(1e6/60)});
         encoder.encode(frame,{keyFrame:i%60===0}); frame.close();
@@ -67,10 +72,10 @@
       await encoder.flush(); if(failure) throw failure;
     } finally { if(encoder.state!=='closed') encoder.close(); }
     if (!description) throw new Error('视频编码失败');
-    return new Blob([LogoExporter.muxMp4({width:W,height:H,fps:60,chunks,description})],{type:'video/mp4'});
+    return new Blob([LogoExporter.muxMp4({width:OW,height:OH,fps:60,chunks,description})],{type:'video/mp4'});
   }
   $('download').addEventListener('click', async e => {
-    if (!controller && Math.abs(scale-1)<.0005 && $('export-format').value==='gif') {
+    if (!controller && Math.abs(scale-1)<.0005 && !pressCanvas.custom && $('export-format').value==='gif') {
       const a=document.createElement('a'); a.href=window.currentPressUrl; a.download=window.currentPressUrl.replace('press-',''); a.click(); return;
     }
     e.preventDefault();
@@ -79,9 +84,9 @@
     controller = new AbortController(); refresh();
     const progress = p => { $('export-status').textContent='正在导出 '+Math.round(p*100)+'%'; };
     try {
-      const blob = format==='gif' ? await LogoExporter.exportGif(url,factor,progress,controller.signal) : await gifToMp4(url,factor,progress,controller.signal);
+      const blob = format==='gif' ? await (pressCanvas.custom ? pressCanvas.exportGif(url,factor,progress,controller.signal) : LogoExporter.exportGif(url,factor,progress,controller.signal)) : await gifToMp4(url,factor,progress,controller.signal);
       const href=URL.createObjectURL(blob), a=document.createElement('a');
-      a.href=href; a.download=url.replace('.gif','-'+Math.round(factor*100)+'%.'+format); a.click();
+      a.href=href; a.download=url.replace('.gif','-'+pressCanvas.width+'x'+pressCanvas.height+'-'+Math.round(factor*100)+'%.'+format); a.click();
       setTimeout(()=>URL.revokeObjectURL(href),30000);
       $('export-status').textContent='导出完成';
     } catch (err) { $('export-status').textContent=err.name==='AbortError'?'已取消':err.message; }

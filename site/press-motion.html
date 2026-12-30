@@ -44,8 +44,11 @@ const grid=document.getElementById('grid');
 const pad=n=>String(n+1).padStart(2,'0');
 const buttons=items.map((item,i)=>{
  const b=document.createElement('button');b.className='card';b.type='button';b.setAttribute('aria-pressed','false');
- const image=document.createElement('img');image.src='press-'+item.file.replace('.gif','.png');image.alt='';image.loading='lazy';
- const label=document.createElement('span');label.textContent=pad(i)+' · '+item.name;b.append(image,label);b.addEventListener('click',()=>select(i,true));grid.append(b);return b;
+ const picture=document.createElement('picture'), still=document.createElement('source');
+ still.media='(prefers-reduced-motion: reduce)';still.srcset='press-still.png';
+ const image=document.createElement('img');image.src='press-'+item.file.replace('.gif','-thumb.gif');image.alt='';image.loading='lazy';image.width=240;image.height=80;
+ picture.append(still,image);
+ const label=document.createElement('span');label.textContent=pad(i)+' · '+item.name;b.append(picture,label);b.addEventListener('click',()=>select(i,true));grid.append(b);return b;
 });
 function select(i,change){
  const item=items[i],url='press-'+item.file; window.currentPressUrl=url;

@@ -14,6 +14,12 @@
 .presets button{flex:1;padding:6px 2px;background:white;border:1px solid #bbb;border-radius:4px;cursor:pointer}
 .presets button[aria-pressed=true]{border-color:#a90016;color:#a90016}
 #download{cursor:pointer;border:0}#export-status{min-height:1.4em;font-size:13px;color:#666}
+
+.workspace{align-items:start;grid-template-rows:auto 1fr}
+.workspace>.panel:first-child{grid-column:1;grid-row:1}
+.workspace>.detail{grid-column:2;grid-row:1 / span 2}
+.workspace>.collection{grid-column:1;grid-row:2;margin-top:0;min-width:0}
+@media(max-width:700px){.workspace{grid-template-rows:auto}.workspace>.panel:first-child,.workspace>.detail,.workspace>.collection{grid-column:1;grid-row:auto}}
 </style><script src="exporter.js" defer></script><script src="press-canvas.js" defer></script><script src="press-size.js" defer></script></head><body>
 <header><a class="brand" href="./">ANIMATION <b>DISPLAY</b></a><nav aria-label="系列"><a href="./">中国财富出版社</a><a href="logistics.html">物流研究</a><a href="press-motion.html" aria-current="page">微信顶图</a></nav><a class="button" href="press-collection.zip" download>下载全部 ZIP</a></header>
 <main><p class="eyebrow">WECHAT HEADER — MOTION STUDIES</p><h1>微信顶图 · 动效选集</h1><p>中国财富出版社标识的 20 款循环 GIF。选择一款预览，或下载单张用于公众号正文顶图。</p>
@@ -36,8 +42,8 @@
 <p class="meta" id="size-warning" hidden>放大可能裁切边缘，请检查预览。</p>
 </fieldset>
 <label for="export-format">下载格式</label><select id="export-format"><option value="gif">GIF · 原始时序</option><option value="mp4">MP4 · 60 fps</option></select>
-<p><button type="button" class="button" id="download">下载 GIF</button></p><p id="export-status" role="status" aria-live="polite"></p><p><a href="press-still.png" download>下载静态 PNG</a></p></div></section>
-<section class="collection"><h2>切换动效</h2><div class="grid" id="grid"></div></section><footer>中国财富出版社 · 960 × 320 PX · 4.32 秒循环</footer></main>
+<p><button type="button" class="button" id="download">下载 GIF</button></p><p id="export-status" role="status" aria-live="polite"></p><p><a href="press-still.png" download>下载静态 PNG</a></p></div>
+<section class="collection"><h2>切换动效</h2><div class="grid" id="grid"></div></section></section><footer>中国财富出版社 · 960 × 320 PX · 4.32 秒循环</footer></main>
 <script>
 const items=[{"file": "01-sweep.gif", "name": "光轨疾行", "bytes": 623834, "desc": "细光沿阅读方向扫过，依次显露标识。"}, {"file": "02-tide.gif", "name": "逐浪跃升", "bytes": 976120, "desc": "波浪沿横幅起伏，带出文字与图形。"}, {"file": "03-gates.gif", "name": "对开揭幕", "bytes": 720619, "desc": "标识从中央向两侧展开。"}, {"file": "04-fold.gif", "name": "折页翻转", "bytes": 600504, "desc": "竖向分片依次翻转，呈现折页效果。"}, {"file": "05-ripple.gif", "name": "涟漪扩散", "bytes": 439942, "desc": "红色环形波纹向外扩散。"}, {"file": "06-lanes.gif", "name": "错层拼合", "bytes": 436489, "desc": "横向条带交错滑入并拼合。"}, {"file": "07-mosaic.gif", "name": "像素汇聚", "bytes": 504788, "desc": "像素方块逐步汇聚成完整标识。"}, {"file": "08-focus.gif", "name": "景深聚焦", "bytes": 1055655, "desc": "从柔焦逐渐变为清晰。"}, {"file": "09-silk.gif", "name": "丝带交织", "bytes": 1066810, "desc": "红色丝带交织掠过横幅。"}, {"file": "10-scan.gif", "name": "扫描显影", "bytes": 294136, "desc": "扫描光线经过后显露标识。"}, {"file": "11-halo.gif", "name": "环形光晕", "bytes": 459583, "desc": "多层环形光晕向外展开。"}, {"file": "12-spotlight.gif", "name": "聚光掠影", "bytes": 479215, "desc": "暖色聚光从横幅上方掠过。"}, {"file": "13-embers.gif", "name": "升腾微光", "bytes": 858900, "desc": "细小光点随光带升腾。"}, {"file": "14-refraction.gif", "name": "棱镜折射", "bytes": 455814, "desc": "彩色折射边缘短暂错开后复位。"}, {"file": "15-shutter.gif", "name": "旋转光扇", "bytes": 346504, "desc": "旋转光扇扫过并显露标识。"}, {"file": "16-blinds.gif", "name": "竖向百叶", "bytes": 784448, "desc": "竖向百叶依次打开。"}, {"file": "17-comb.gif", "name": "斜纹显影", "bytes": 479471, "desc": "斜纹光带依次扫过。"}, {"file": "18-split.gif", "name": "左右合拢", "bytes": 637739, "desc": "左右两部分滑入并合拢。"}, {"file": "19-scatter.gif", "name": "方块汇聚", "bytes": 881846, "desc": "分散方块逐渐拼合。"}, {"file": "20-glints.gif", "name": "星芒闪烁", "bytes": 536039, "desc": "星芒依次闪烁，标识恢复清晰。"}];
 const grid=document.getElementById('grid');

@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "",
+  "buildCommand": "python3 -m pip install --target /tmp/press-deps Pillow numpy && PYTHONPATH=/tmp/press-deps python3 press-build.py",
   "outputDirectory": "site"
 }
